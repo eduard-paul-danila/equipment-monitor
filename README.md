@@ -1,5 +1,7 @@
 # Equipment Monitor: the same app in Angular and in Next.js
 
+[![CI](https://github.com/eduard-paul-danila/equipment-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/eduard-paul-danila/equipment-monitor/actions/workflows/ci.yml)
+
 A small practice app built twice on top of one NestJS API, to compare **Angular** and **React / Next.js**
 on the same features: a list of production equipment with search, a detail page with **live temperature
 readings over Server-Sent Events**, status changes, and a form to add equipment with server-side validation.

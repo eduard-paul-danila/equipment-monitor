@@ -30,7 +30,7 @@ export default async function EquipmentDetailPage({ params }: PageProps<"/equipm
 
       {/* Server Component renders the static part; only these two islands ship JS. */}
       <StatusButtons id={equipment.id} current={equipment.status} />
-      <LiveReadings id={equipment.id} maxTemperature={equipment.maxTemperature} />
+      <LiveReadings key={equipment.id} id={equipment.id} maxTemperature={equipment.maxTemperature} />
     </>
   );
 }

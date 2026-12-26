@@ -8,7 +8,8 @@ const WINDOW = 20;
 /**
  * Live temperature over Server-Sent Events. The browser connects to the Next origin
  * (/backend is rewritten to the Nest API), so there is no CORS to configure.
- * The effect's cleanup closes the EventSource when the id changes or the page is left:
+ * The page sets key={id}, so another equipment starts with empty readings. The effect's
+ * cleanup closes the EventSource when the id changes or the page is left:
  * the React equivalent of switchMap + toSignal in the Angular version.
  */
 export function LiveReadings({ id, maxTemperature }: { id: string; maxTemperature: number }) {
@@ -16,9 +17,6 @@ export function LiveReadings({ id, maxTemperature }: { id: string; maxTemperatur
   const [disconnected, setDisconnected] = useState(false);
 
   useEffect(() => {
-    setReadings([]);
-    setDisconnected(false);
-
     const source = new EventSource(`/backend/equipment/${id}/readings`);
     source.onmessage = (event) => {
       const reading: Reading = JSON.parse(event.data);
