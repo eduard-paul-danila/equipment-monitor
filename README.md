@@ -5,6 +5,10 @@ on the same features: a list of production equipment with search, a detail page 
 readings over Server-Sent Events**, status changes, and a form to add equipment with server-side validation.
 In-memory data, no database.
 
+**Live demo:** [Angular version](https://equipment-angular.eduarddanila.dev) · [Next.js version](https://equipment-next.eduarddanila.dev).
+Both use the same API, so a status changed in one shows up in the other after a reload. Added equipment
+is capped at 30 items and removed after an hour.
+
 | Folder | Stack |
 | --- | --- |
 | `api/` | NestJS 12 (Express), class-validator, RxJS, Vitest + Supertest |
@@ -20,6 +24,17 @@ cd next; cp .env.example .env.local; pnpm dev --port 3200   # http://localhost:3
 ```
 
 Tests: `pnpm test` in `api` and `web`, `pnpm test:e2e` in `api`.
+
+## Deploy
+
+The demo runs with Docker Compose on a small VPS. `compose.yml` publishes no ports: a Caddy reverse proxy on the
+external `web` network handles HTTPS and forwards to `equipment-angular:8080` and `equipment-next:3000`.
+The API is only on an internal network, reached through the two front ends.
+
+```bash
+docker network create web        # once, shared with the reverse proxy
+docker compose up -d --build
+```
 
 ## Angular vs Next.js, feature by feature
 

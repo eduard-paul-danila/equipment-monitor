@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { firstValueFrom, take, toArray } from 'rxjs';
-import { EquipmentService } from './equipment.service.js';
+import { ADDED_TTL_MS, EquipmentService, MAX_ADDED } from './equipment.service.js';
 import { ReadingsService } from './readings.service.js';
 
 describe('EquipmentService', () => {
@@ -21,6 +21,27 @@ describe('EquipmentService', () => {
   it('normalizes new equipment and starts it idle', () => {
     const created = service.create({ name: '  Die sorter S-02 ', line: 'l4', maxTemperature: 50 });
     expect(created).toMatchObject({ name: 'Die sorter S-02', line: 'L4', status: 'idle' });
+  });
+
+  it('drops the oldest added item at the cap and keeps the seeded ones', () => {
+    const add = (n: number) => service.create({ name: `Extra ${n}`, line: 'l9', maxTemperature: 50 });
+    const first = add(0);
+    for (let n = 1; n <= MAX_ADDED; n++) add(n);
+
+    expect(service.list()).toHaveLength(4 + MAX_ADDED);
+    expect(() => service.get(first.id)).toThrow(NotFoundException);
+  });
+
+  it('expires added items', () => {
+    vi.useFakeTimers();
+    try {
+      service.create({ name: 'Extra', line: 'l9', maxTemperature: 50 });
+      expect(service.list()).toHaveLength(5);
+      vi.advanceTimersByTime(ADDED_TTL_MS);
+      expect(service.list()).toHaveLength(4);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('throws NotFound for an unknown id', () => {
